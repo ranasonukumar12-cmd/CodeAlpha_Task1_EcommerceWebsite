@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} - ShopHub{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li><li class="breadcrumb-item"><a href="{% url 'product_list' %}">Products</a></li><li class="breadcrumb-item active">{{ product.name }}</li></ol></nav>
+<div class="row g-5">
+    <div class="col-md-5">
+        {% if product.image %}<img src="{{ product.image.url }}" class="img-fluid rounded-3 shadow w-100 mb-3" alt="{{ product.name }}">{% else %}<div class="bg-light rounded-3 d-flex align-items-center justify-content-center mb-3" style="height:350px"><i class="fas fa-box fa-5x text-secondary"></i></div>{% endif %}
+        {% if gallery %}
+        <div class="row g-2">
+            {% for img in gallery %}<div class="col-3"><img src="{{ img.image.url }}" class="img-fluid rounded" style="height:70px;object-fit:cover;cursor:pointer" onclick="document.querySelector('.main-img').src=this.src"></div>{% endfor %}
+        </div>{% endif %}
+    </div>
+    <div class="col-md-7">
+        <span class="badge bg-primary mb-2">{{ product.category.name }}</span>
+        <h2 class="fw-bold">{{ product.name }}</h2>
+        <div class="stars mb-2">
+            {% with r=product.get_avg_rating %}
+            {% for i in "12345" %}{% if forloop.counter <= r %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}{% endfor %}
+            <span class="ms-2 text-muted">({{ reviews.count }} reviews)</span>
+            {% endwith %}
+        </div>
+        <div class="mb-3">
+            <span class="fw-bold text-primary fs-3">${{ product.price }}</span>
+            {% if product.original_price %}<span class="text-muted text-decoration-line-through fs-5 ms-2">${{ product.original_price }}</span>
+            {% if product.get_discount_percent > 0 %}<span class="badge bg-danger ms-2">{{ product.get_discount_percent }}% OFF</span>{% endif %}{% endif %}
+        </div>
+        <p class="text-muted mb-4">{{ product.description }}</p>
+        <p><strong>Stock:</strong> {% if product.stock > 0 %}<span class="text-success"><i class="fas fa-check-circle me-1"></i>{{ product.stock }} available</span>{% else %}<span class="text-danger">Out of Stock</span>{% endif %}</p>
+        <div class="d-flex gap-2 flex-wrap">
+            {% if product.stock > 0 %}<a href="{% url 'add_to_cart' product.id %}" class="btn btn-primary btn-lg"><i class="fas fa-cart-plus me-2"></i>Add to Cart</a>{% endif %}
+            {% if user.is_authenticated %}
+            <a href="{% url 'toggle_wishlist' product.id %}" class="btn btn-outline-danger btn-lg">
+                <i class="fas fa-heart me-2"></i>{% if user.is_authenticated and product in user.wishlist.products.all %}Remove from Wishlist{% else %}Add to Wishlist{% endif %}
+            </a>{% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<hr class="my-5">
+<div class="row">
+    <div class="col-md-8">
+        <h4 class="fw-bold mb-4">Customer Reviews ({{ reviews.count }})</h4>
+        {% for review in reviews %}
+        <div class="card mb-3"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong>{{ review.user.username }}</strong>
+                    <div class="stars">{% for i in "12345" %}{% if forloop.counter <= review.rating %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}{% endfor %}</div>
+                </div>
+                <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+            </div>
+            <p class="mb-0 mt-2">{{ review.comment }}</p>
+        </div></div>
+        {% empty %}<p class="text-muted">No reviews yet. Be the first!</p>{% endfor %}
+    </div>
+    <div class="col-md-4">
+        {% if user.is_authenticated %}
+        <div class="card"><div class="card-body">
+            <h5 class="fw-bold mb-3">{% if user_review %}Edit Your Review{% else %}Write a Review{% endif %}</h5>
+            <form method="post" action="{% url 'add_review' product.id %}">{% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Rating</label>
+                    <select name="rating" class="form-select" required>
+                        <option value="">Select rating</option>
+                        {% for i in "54321" %}<option value="{{ i }}" {% if user_review and user_review.rating == i|add:0 %}selected{% endif %}>{{ i }} ★</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Comment</label>
+                    <textarea name="comment" class="form-control" rows="4" required>{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Submit Review</button>
+            </form>
+        </div></div>
+        {% endif %}
+    </div>
+</div>
+
+{% if related %}
+<hr class="my-4">
+<h4 class="fw-bold mb-4">Related Products</h4>
+<div class="row g-4">
+    {% for p in related %}<div class="col-md-3"><div class="card h-100"><div class="card-body"><h6 class="fw-bold">{{ p.name }}</h6><span class="text-primary fw-bold">${{ p.price }}</span><br><a href="{% url 'product_detail' p.slug %}" class="btn btn-sm btn-outline-primary mt-2">View</a></div></div></div>{% endfor %}
+</div>{% endif %}
+{% endblock %}

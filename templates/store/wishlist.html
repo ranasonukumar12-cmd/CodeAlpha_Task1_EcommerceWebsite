@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Wishlist - ShopHub{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="fas fa-heart me-2 text-danger"></i>My Wishlist</h3>
+{% if wishlist.products.all %}
+<div class="row g-4">
+    {% for product in wishlist.products.all %}
+    <div class="col-md-3">
+        <div class="card h-100">
+            {% if product.image %}<img src="{{ product.image.url }}" class="product-img card-img-top" alt="{{ product.name }}">
+            {% else %}<div class="product-img bg-light d-flex align-items-center justify-content-center"><i class="fas fa-box fa-3x text-secondary"></i></div>{% endif %}
+            <div class="card-body d-flex flex-column">
+                <h6 class="fw-bold">{{ product.name }}</h6>
+                <div class="mt-auto">
+                    <span class="fw-bold text-primary">${{ product.price }}</span>
+                    <div class="d-flex gap-2 mt-2">
+                        <a href="{% url 'add_to_cart' product.id %}" class="btn btn-primary btn-sm flex-grow-1"><i class="fas fa-cart-plus me-1"></i>Add to Cart</a>
+                        <a href="{% url 'toggle_wishlist' product.id %}" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-heart fa-5x text-muted mb-4"></i>
+    <h4 class="text-muted">Your wishlist is empty</h4>
+    <a href="{% url 'product_list' %}" class="btn btn-primary mt-3">Browse Products</a>
+</div>
+{% endif %}
+{% endblock %}

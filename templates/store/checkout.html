@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - ShopHub{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Checkout</h3>
+<div class="row">
+    <div class="col-md-7">
+        <div class="card mb-4"><div class="card-body">
+            <h5 class="fw-bold mb-3">Shipping Details</h5>
+            <form method="post">{% csrf_token %}
+                <input type="hidden" name="action" value="place_order">
+                <div class="mb-3"><label class="form-label fw-bold">Full Name</label><input type="text" class="form-control" value="{{ user.get_full_name|default:user.username }}" readonly></div>
+                <div class="mb-3"><label class="form-label fw-bold">Shipping Address *</label><textarea name="address" class="form-control" rows="4" placeholder="Enter full address..." required></textarea></div>
+                <button type="submit" class="btn btn-primary btn-lg w-100"><i class="fas fa-check-circle me-2"></i>Place Order</button>
+            </form>
+        </div></div>
+        <!-- Coupon -->
+        <div class="card"><div class="card-body">
+            <h5 class="fw-bold mb-3"><i class="fas fa-tag me-2 text-success"></i>Coupon Code</h5>
+            <form method="post">{% csrf_token %}
+                <input type="hidden" name="action" value="apply_coupon">
+                <div class="input-group">
+                    <input type="text" name="coupon_code" class="form-control" placeholder="Enter coupon code" value="{{ coupon_code }}">
+                    <button class="btn btn-success" type="submit">Apply</button>
+                </div>
+            </form>
+            {% if coupon %}<div class="alert alert-success mt-2 mb-0"><i class="fas fa-check me-1"></i>Coupon "{{ coupon.code }}" applied — {{ coupon.discount_percent }}% off!</div>{% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-5">
+        <div class="card"><div class="card-body">
+            <h5 class="fw-bold">Order Summary</h5><hr>
+            {% for item in cart.items.all %}
+            <div class="d-flex justify-content-between mb-2">
+                <span>{{ item.product.name }} x{{ item.quantity }}</span>
+                <span>${{ item.get_subtotal }}</span>
+            </div>{% endfor %}<hr>
+            <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>${{ cart.get_total }}</span></div>
+            {% if discount %}<div class="d-flex justify-content-between mb-2 text-success"><span>Discount</span><span>-${{ discount|floatformat:2 }}</span></div>{% endif %}
+            <div class="d-flex justify-content-between fw-bold fs-5 mt-2">
+                <span>Total</span>
+                <span class="text-primary">${{ cart.get_total }}</span>
+            </div>
+        </div></div>
+    </div>
+</div>
+{% endblock %}
